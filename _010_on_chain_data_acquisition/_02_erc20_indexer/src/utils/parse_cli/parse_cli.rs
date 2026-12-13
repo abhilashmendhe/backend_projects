@@ -3,10 +3,19 @@ use clap::Parser;
 
 use crate::utils::{
     error::TokenIndexerErr,
-    parse_cli::{BlockChainNetwork, RpcType, ServerCli},
+    parse_cli::{BlockChainNetwork, GetBlockInfo, RpcType, ServerCli},
 };
 
-pub fn parse_cli() -> Result<(String, RpcType, BlockChainNetwork, BlockNumberOrTag), TokenIndexerErr> {
+pub fn parse_cli() -> Result<
+    (
+        String,
+        RpcType,
+        BlockChainNetwork,
+        BlockNumberOrTag,
+        GetBlockInfo,
+    ),
+    TokenIndexerErr,
+> {
     // 1. Read available keys
     let _ = dotenv::dotenv().ok();
     let alch_api_key = std::env::var("ALCHEMY_RPC_API_KEY")?;
@@ -16,6 +25,9 @@ pub fn parse_cli() -> Result<(String, RpcType, BlockChainNetwork, BlockNumberOrT
     // 2. Parse
     let scli = ServerCli::parse();
     let mut rpc_url = scli.rpc_url;
+    let get_block_info = scli.get_block_info;
+    let block_num_or_tag = scli.block_num_or_tag;
+    
     let api_key = if rpc_url.contains("ankr") {
         ankr_api_key
     } else if rpc_url.contains("alchemy") {
@@ -28,7 +40,7 @@ pub fn parse_cli() -> Result<(String, RpcType, BlockChainNetwork, BlockNumberOrT
     rpc_url.push('/');
     rpc_url.push_str(&api_key);
 
-    let block_num_or_tag = scli.block_num_or_tag;
+    
 
     let rpc_type = if rpc_url.starts_with("http") {
         RpcType::HTTP
@@ -50,5 +62,11 @@ pub fn parse_cli() -> Result<(String, RpcType, BlockChainNetwork, BlockNumberOrT
         BlockChainNetwork::MAINNET
     };
 
-    Ok((rpc_url, rpc_type, blockchain_network, block_num_or_tag))
+    Ok((
+        rpc_url,
+        rpc_type,
+        blockchain_network,
+        block_num_or_tag,
+        get_block_info,
+    ))
 }
